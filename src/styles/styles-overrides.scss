@@ -13,24 +13,60 @@
   color: var(--pgn-color-text-muted);
   font-size: 14px;
   margin-bottom: 8px;
+  // R7 (authoring / learning same rule): one line; long course name ellipsizes.
+  // Divider was ~40px wide at 768px — force width auto so only .5rem gaps around '/'.
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  gap: 0;
 }
 
-.ca-breadcrumb .ca-breadcrumb-icon {
+.ca-breadcrumb .ca-breadcrumb-icon,
+.ca-breadcrumb .ca-breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  flex-grow: 0 !important;
+  flex-shrink: 0 !important;
+  flex-basis: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
   opacity: 0.7;
 
   .custom-icon {
     width: 16px;
     height: 16px;
-    margin-right: 4px;
+    margin-inline-end: .25rem;
   }
 }
 
 .ca-breadcrumb .ca-breadcrumb-divider {
-  margin: 0 8px;
+  flex-grow: 0 !important;
+  flex-shrink: 0 !important;
+  flex-basis: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 .5rem !important;
+  padding: 0 !important;
+  text-align: center !important;
 }
 
 .ca-breadcrumb .ca-breadcrumb-current {
   color: var(--pgn-color-text-muted);
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ca-title {
@@ -111,8 +147,24 @@
   }
 
   .bulk-email-tool-heading {
+    // R3: Back link — arrow then text, left-aligned (not centred/wrapped as a block).
     .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      align-self: flex-start;
+      width: auto;
+      max-width: 100%;
+      gap: .5rem;
+      text-align: left;
+      white-space: normal;
       margin-bottom: 0.75rem !important;
+
+      .pgn__icon,
+      .icon {
+        flex-shrink: 0;
+        margin: 0 !important;
+      }
     }
 
     .ca-title {
@@ -182,9 +234,19 @@
   border: 1px solid var(--pgn-color-light-400) !important;
 }
 
+// core course-tabs-navigation / muted text used fixed #eaeaea / #707070
+.course-tabs-navigation {
+  border-bottom-color: var(--pgn-color-light-400);
+}
+
+.text-muted,
+.text-gray-700 {
+  color: var(--pgn-color-text-muted) !important;
+}
+
 .tox{
   .tox-dialog-wrap__backdrop--opaque{
-    background-color: rgba(255, 255, 255, 0.75);
+    background-color: color-mix(in srgb, var(--pgn-color-bg-base) 75%, transparent);
   }
 }
 
@@ -243,33 +305,6 @@ tbody{
     }
   }
 }
-.bulk-email-form-section{
-  div{
-    form{
-      .pgn__form-group{
-        .pgn__form-control-set{
-          align-items: center !important;
-          justify-content: center;
-          .pgn__form-checkbox {
-            align-items: center !important;
-            div{
-              .pgn__form-label {
-                margin-bottom: 0 !important;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-.bulk-email-form-section div form .pgn__form-group .pgn__form-control-set {
-    align-items: center !important;
-    justify-content: left;
-}
-
-
 .pgn__form-group{
   .pgn__form-control-description{
     padding-left: 0 !important;
@@ -277,13 +312,6 @@ tbody{
 }
 .pgn__form-checkbox-input:checked, .pgn__form-radio-input:checked {
   background-color: var(--bg-surface) !important;
-}
-@media (max-width: 768px) {
-  .ca-breadcrumb {
-    color: var(--pgn-color-text-muted);
-    font-size: 14px;
-    margin-bottom: 8px;
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -389,5 +417,235 @@ tbody{
     .pgn__selectable_box {
       border-radius: var(--pgn-size-border-radius-base);
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Bulk email (/communications/courses/<id>/bulk_email) — R1–R9 phone/tablet
+  // ---------------------------------------------------------------------------
+
+  // Back to Instructor Dashboard: inline-flex left (arrow + text, gap .5rem).
+  .bulk-email-tool-heading .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    align-self: flex-start;
+    width: auto;
+    max-width: 100%;
+    gap: .5rem;
+    text-align: left;
+    white-space: normal;
+
+    .pgn__icon,
+    .icon {
+      flex-shrink: 0;
+      margin: 0 !important;
+    }
+  }
+
+  .bulk-email-form-section {
+    // Send to checkboxes: one left column on phones; equal auto-fill grid ≥576px.
+    // Upstream uses flex-row + Bootstrap col-sm-6/col-lg-4 (ragged 2-col at tablet).
+    .recipient-groups.pgn__form-control-set,
+    .recipient-groups {
+      display: grid !important;
+      grid-template-columns: 1fr;
+      gap: .5rem;
+      align-items: stretch;
+      justify-content: start;
+      justify-items: stretch;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+
+      // Kill Paragon column-set sibling margins (grid gap owns spacing).
+      > * + * {
+        margin: 0 !important;
+      }
+
+      // Neutralize Bootstrap col-* so grid owns the layout.
+      > .col,
+      > [class*='col-'] {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+        flex-grow: 0 !important;
+        flex-shrink: 0 !important;
+        flex-basis: auto !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box;
+      }
+
+      .pgn__form-checkbox {
+        align-items: center !important;
+        justify-content: flex-start;
+        width: 100%;
+        margin: 0 !important;
+
+        .pgn__form-label {
+          margin-bottom: 0 !important;
+          text-align: left;
+        }
+      }
+
+      @media (min-width: 576px) {
+        grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+      }
+    }
+
+    // Subject + TinyMCE Body share the same L/R edges (override w-lg-50).
+    .form-control,
+    .form-control.w-lg-50,
+    input[name='emailSubject'],
+    #emailSubject {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+
+    .tox,
+    .tox-tinymce,
+    .tox .tox-editor-container {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+
+    // Schedule checkbox left-aligned with fields.
+    .pgn__form-checkbox {
+      justify-content: flex-start;
+      text-align: left;
+    }
+
+    // Date/time pickers: full-width stack on phones; equal columns tablet+; no mx-2 inset.
+    .d-flex.my-3 {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      gap: .5rem;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+
+      > .w-md-50,
+      > .mx-2,
+      > [class*='w-md'],
+      > div {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        box-sizing: border-box;
+        flex: 1 1 100%;
+        min-width: 0;
+
+        .form-control {
+          width: 100% !important;
+          max-width: 100% !important;
+          box-sizing: border-box;
+        }
+      }
+
+      @media (min-width: 576px) {
+        flex-direction: row !important;
+        flex-wrap: nowrap;
+
+        > .w-md-50,
+        > .mx-2,
+        > [class*='w-md'],
+        > div {
+          flex: 1 1 0;
+          width: auto !important;
+        }
+      }
+    }
+
+    // Send / Cancel action row: left-aligned; full-width primary on phones.
+    .d-flex:has(.send-email-btn) {
+      flex-wrap: wrap;
+      gap: .5rem;
+      justify-content: flex-start !important;
+      align-items: stretch;
+      width: 100%;
+
+      .btn,
+      .send-email-btn {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+
+      @media (max-width: 575.98px) {
+        flex-direction: column !important;
+        align-items: stretch;
+
+        .btn,
+        .send-email-btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    }
+  }
+
+  // Task history / scheduled tables: scroll in their own box (R2 / R7).
+  .bulk-email-tasks-section,
+  .bulk-email-form-section {
+    .pgn__data-table-wrapper,
+    .pgn__data-table-container,
+    div.collapsible-body {
+      overflow-x: auto;
+      position: relative;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .pgn__data-table {
+      width: max-content;
+      min-width: 100%;
+
+      th,
+      td,
+      .pgn__data-table-cell-wrap {
+        min-width: 8rem;
+        max-width: none;
+      }
+    }
+  }
+}
+
+/* UI-110-communications: Paragon's decorator group adds an 8px end margin, so the Subject input ended 8px before
+ * the Body (TinyMCE) editor. Same right edge for both fields (R3). */
+.tels-custom-communications .bulk-email-form-section form > .pgn__form-group > .pgn__form-control-decorator-group {
+  margin-inline-end: 0;
+}
+
+/* UI-09 (communications): TinyMCE menus in dark mode. The menus are dark (brand sheet), but TinyMCE's own
+ * skin keeps light-theme greys: shortcut hints (Ctrl+B …) were rgba(34,47,62,.7) on #111827 (~1.2:1) and the
+ * "Custom color" (+) icon was black on the dark menu. Use theme text tokens; light mode unchanged.
+ * Menus are rendered in .tox-tinymce-aux at the end of <body>, so scope by the theme attribute, not the form. */
+html[data-paragon-theme-variant="dark"] {
+  .tox .tox-collection__item-accessory,
+  .tox .tox-collection--list .tox-collection__item--state-disabled .tox-collection__item-accessory {
+    color: var(--pgn-color-text-muted, #9ca3af);
+  }
+
+  .tox .tox-collection__item--active .tox-collection__item-accessory {
+    color: var(--pgn-color-text-base, #f9fafb);
+  }
+
+  .tox .tox-swatches__picker-btn svg,
+  .tox .tox-collection__item-caret svg,
+  .tox .tox-collection__item-checkmark svg {
+    fill: var(--pgn-color-text-base, #f9fafb);
+  }
+
+  .tox .tox-swatches__picker-btn:hover {
+    background: var(--pgn-color-light-300, #374151);
   }
 }

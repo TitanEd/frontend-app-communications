@@ -144,8 +144,24 @@ html body {
   .bulk-email-tool-heading {
     margin-bottom: 1rem;
 
+    // R3: Back link — arrow then text, left-aligned (not centred as a block).
     .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      align-self: flex-start;
+      width: auto;
+      max-width: 100%;
+      gap: .5rem;
+      text-align: left;
+      white-space: normal;
       margin-bottom: 0.75rem !important;
+
+      .pgn__icon,
+      .icon {
+        flex-shrink: 0;
+        margin: 0 !important;
+      }
     }
 
     .ca-title {
